@@ -1,1 +1,69 @@
+ 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My-navi</title>
+<style>
+body{font-family:sans-serif;background:#eef2f6;padding:20px}
+h1{color:#174578}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin:6px 0;font-size:16px;border-radius:8px}
+input{border:1px solid #aaa}
+button{background:#1769aa;color:white;border:0}
+.item{background:white;padding:12px;margin:10px 0;border-radius:8px}
+.del{background:#777}
+</style>
+</head>
+<body>
+<h1>My-navi</h1>
+<input id="dest" placeholder="目的地・住所・施設名">
+<button onclick="search()">目的地を検索</button>
+<button onclick="route()">現在地からナビ開始</button>
+<button onclick="save()">お気に入りに登録</button>
+<h2>お気に入り</h2>
+<div id="list"></div>
+<script>
+const dest=document.getElementById('dest');
+let favorites=JSON.parse(localStorage.getItem('favorites')||'[]');
+function search(){
+if(!dest.value.trim())return alert('目的地を入力してください');
+location.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(dest.value);
+}
+function route(){
+if(!dest.value.trim())return alert('目的地を入力してください');
+location.href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(dest.value);
+}
+function save(){
+const v=dest.value.trim();
+if(!v)return alert('目的地を入力してください');
+if(favorites.includes(v))return alert('登録済みです');
+if(favorites.length>=20)return alert('登録は20件までです');
+favorites.push(v);
+update();
+}
+function update(){
+localStorage.setItem('favorites',JSON.stringify(favorites));
+const list=document.getElementById('list');
+list.replaceChildren();
+favorites.forEach((v,i)=>{
+const box=document.createElement('div');
+box.className='item';
+const name=document.createElement('div');
+name.textContent=v;
+const b=document.createElement('button');
+b.textContent='ナビ開始';
+b.onclick=()=>{dest.value=v;route()};
+const d=document.createElement('button');
+d.textContent='削除';
+d.className='del';
+d.onclick=()=>{favorites.splice(i,1);update()};
+box.append(name,b,d);
+list.append(box);
+});
+}
+update();
+</script>
+</body>
+</html>
 
